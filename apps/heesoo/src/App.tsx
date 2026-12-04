@@ -1,8 +1,9 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, Route, Routes, useLocation, useNavigationType, useParams } from 'react-router'
+import PixelArt from './PixelArt.tsx'
+import { BORI, BORI_TONGUE, HEESOO, HEESOO_PHONE } from './pixels.ts'
 import Poster from './Poster.tsx'
 import { findPost, posts } from './posts.ts'
-import { DogSticker, RabbitSticker } from './Stickers.tsx'
 import { toneOf, toneStyle } from './tones.ts'
 
 const PostBody = lazy(() => import('./PostBody.tsx'))
@@ -10,15 +11,15 @@ const Comments = lazy(() => import('./Comments.tsx'))
 
 // 첫 화면은 기획안(와이어프레임)으로 열려서, 디자이너가 작업하듯 차례로 완성된다.
 // 커서가 제목 → 소개 문구 → 버튼을 하나씩 골라 완성하고, 배경에 색을 칠한 다음,
-// 강아지와 토끼 스티커를 한 장씩 붙이고 끝난다.
+// 보리와 희수 도트 스티커를 한 장씩 붙이고 끝난다.
 type Part = 'headline' | 'pitch' | 'button'
-type Spot = Part | 'visual' | 'dog' | 'rabbit'
+type Spot = Part | 'visual' | 'bori' | 'hee'
 
 const PARTS: Part[] = ['headline', 'pitch', 'button']
 
 // 장면 목록. ms: 이 장면에 머무는 시간, at: 커서가 가 있는 곳, picked: 선택 표시가 된 것,
 // built: 완성된 부품 수(PARTS 순서대로), painted: 배경에 색을 칠했는가,
-// stuck: 붙인 스티커 수(강아지, 토끼 순서).
+// stuck: 붙인 스티커 수(보리, 희수 순서).
 const SCENES: {
   ms: number
   at?: Spot
@@ -39,10 +40,10 @@ const SCENES: {
   { ms: 280, at: 'button', built: 3 },
   { ms: 480, at: 'visual', built: 3 },
   { ms: 800, at: 'visual', built: 3, painted: true },
-  { ms: 420, at: 'dog', built: 3, painted: true },
-  { ms: 320, at: 'dog', built: 3, painted: true, stuck: 1 },
-  { ms: 400, at: 'rabbit', built: 3, painted: true, stuck: 1 },
-  { ms: 450, at: 'rabbit', built: 3, painted: true, stuck: 2 },
+  { ms: 420, at: 'bori', built: 3, painted: true },
+  { ms: 320, at: 'bori', built: 3, painted: true, stuck: 1 },
+  { ms: 400, at: 'hee', built: 3, painted: true, stuck: 1 },
+  { ms: 450, at: 'hee', built: 3, painted: true, stuck: 2 },
   { ms: 0, built: 3, painted: true, stuck: 2 },
 ]
 
@@ -149,15 +150,11 @@ function Home() {
             data-wire={scene.painted ? undefined : ''}
           />
           {/* 색을 칠한 다음 커서가 붙이는 스티커 */}
-          <div className="sticker sticker-dog" data-spot="dog" data-stuck={stuck >= 1 ? '' : undefined}>
-            <DogSticker />
+          <div className="sticker sticker-bori" data-spot="bori" data-stuck={stuck >= 1 ? '' : undefined}>
+            <PixelArt rows={BORI_TONGUE} edge={1} />
           </div>
-          <div
-            className="sticker sticker-rabbit"
-            data-spot="rabbit"
-            data-stuck={stuck >= 2 ? '' : undefined}
-          >
-            <RabbitSticker />
+          <div className="sticker sticker-hee" data-spot="hee" data-stuck={stuck >= 2 ? '' : undefined}>
+            <PixelArt rows={HEESOO} edge={1} />
           </div>
         </div>
 
@@ -270,6 +267,14 @@ function NotFound() {
       <title>페이지를 찾을 수 없어요 · heesoo</title>
 
       <Poster tone="lilac" size="full">
+        {/* 길을 잃어 휴대폰을 들여다보는 희수와, 옆에서 기다리는 보리 */}
+        <div className="lost" aria-hidden="true">
+          <PixelArt rows={HEESOO_PHONE} edge={1} className="lost-hee" />
+          <span className="lost-bori">
+            <PixelArt rows={BORI} edge={1} />
+            <PixelArt rows={BORI_TONGUE} edge={1} />
+          </span>
+        </div>
         <h1 className="post-title">페이지를 찾을 수 없어요</h1>
         <p className="post-desc">주소가 바뀌었거나 글이 지워졌을 수 있어요.</p>
         <Link to="/" className="cta not-found-cta">

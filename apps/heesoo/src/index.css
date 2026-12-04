@@ -390,32 +390,32 @@ span.wire {
   }
 }
 
-/* 스티커. 색을 칠한 다음 커서가 한 장씩 붙인다.
+/* 스티커. 색을 칠한 다음 커서가 보리, 희수 순서로 한 장씩 붙인다. (그림: src/pixels.ts)
    크기는 남는 공간(.visual-area)에 맞춰 정한다. 위로는 조금 넘칠 수 있는데,
    그 위에 .poster-body 의 여백(56px)이 있어서 머리말과 겹치지 않는다. */
 .sticker {
   --size: min(78cqh, 42cqw, 190px);
   position: absolute;
-  width: var(--size);
-  height: var(--size);
 }
 
-.sticker-dog {
-  right: calc(10px + var(--size) * 1.02);
-  bottom: 16px;
-}
-
-.sticker-rabbit {
+/* 희수: 세로로 긴 그림(16×23 칸) */
+.sticker-hee {
   right: 10px;
-  bottom: calc(16px + var(--size) * 0.3);
+  bottom: 8px;
+  height: calc(var(--size) * 1.25);
+}
+
+/* 보리: 희수 왼쪽 발치에 (14×14 칸) */
+.sticker-bori {
+  right: calc(18px + var(--size) * 1.25 * 16 / 23);
+  bottom: 4px;
+  height: calc(var(--size) * 0.74);
 }
 
 /* 붙이기 전에는 종이에서 떠 있다가(크고 투명), 꾹 눌려 붙는다. */
 .sticker svg {
   display: block;
-  width: 100%;
   height: 100%;
-  overflow: visible;
   opacity: 0;
   transform: rotate(var(--tilt)) scale(1.35);
   filter: drop-shadow(0 1.5px 0 rgb(20 21 26 / 0.16)) drop-shadow(0 7px 9px rgb(20 21 26 / 0.12));
@@ -424,12 +424,12 @@ span.wire {
     opacity 0.12s ease;
 }
 
-.sticker-dog svg {
-  --tilt: -9deg;
+.sticker-bori svg {
+  --tilt: -7deg;
 }
 
-.sticker-rabbit svg {
-  --tilt: 8deg;
+.sticker-hee svg {
+  --tilt: 5deg;
 }
 
 .sticker[data-stuck] svg {
@@ -440,6 +440,58 @@ span.wire {
 @container (max-height: 150px) {
   .sticker {
     display: none;
+  }
+}
+
+/* 404 화면: 휴대폰을 들여다보는 희수와 기다리는 보리 */
+.lost {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  margin-bottom: 28px;
+  filter: drop-shadow(0 1.5px 0 rgb(20 21 26 / 0.16)) drop-shadow(0 7px 9px rgb(20 21 26 / 0.12));
+}
+
+.lost-hee {
+  display: block;
+  height: clamp(120px, 22svh, 184px);
+}
+
+/* 보리는 두 장(입 다문 것, 혀 내민 것)을 겹쳐 두고 번갈아 보여 준다 */
+.lost-bori {
+  display: grid;
+  height: clamp(71px, 13svh, 109px);
+}
+
+.lost-bori svg {
+  grid-area: 1 / 1;
+  display: block;
+  height: 100%;
+}
+
+.lost-bori svg:last-child {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lost-bori svg {
+    animation: bori-pant 1.6s steps(1) infinite;
+  }
+
+  .lost-bori svg:last-child {
+    animation-name: bori-pant-out;
+  }
+}
+
+@keyframes bori-pant {
+  50% {
+    visibility: hidden;
+  }
+}
+
+@keyframes bori-pant-out {
+  50% {
+    visibility: visible;
   }
 }
 
