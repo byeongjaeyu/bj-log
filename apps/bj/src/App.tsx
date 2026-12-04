@@ -1,5 +1,5 @@
-import { lazy, Suspense } from 'react'
-import { Link, Route, Routes, useParams } from 'react-router'
+import { lazy, Suspense, useEffect } from 'react'
+import { Link, Route, Routes, useLocation, useNavigationType, useParams } from 'react-router'
 import Particles from './Particles.tsx'
 import { findPost, posts, type Post } from './posts.ts'
 
@@ -102,9 +102,22 @@ function NotFound() {
   )
 }
 
+// 다른 화면으로 넘어가면 맨 위에서 시작한다. 뒤로 가기는 브라우저가 보던 자리로 되돌린다.
+function ScrollToTop() {
+  const { pathname } = useLocation()
+  const type = useNavigationType()
+
+  useEffect(() => {
+    if (type !== 'POP') window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [pathname, type])
+
+  return null
+}
+
 function App() {
   return (
     <>
+      <ScrollToTop />
       <Particles />
 
       <div className="page">
