@@ -3,8 +3,8 @@ import type { CSSProperties } from 'react'
 // 지면 색(ground)과 그 위에 찍히는 망점 색(ink)의 짝.
 // 글자는 늘 먹색이라, 점이 부풀어 글자 밑을 덮어도 읽힌다. (네 색 모두 먹색과 대비 6:1 이상)
 export const TONES = {
-  lemon: { ground: '#ffd43b', ink: '#ff6a55' },
-  coral: { ground: '#ff6a55', ink: '#ffd43b' },
+  pink: { ground: '#ffc4da', ink: '#ff86b3' },
+  rose: { ground: '#ff86b3', ink: '#ffc4da' },
   mint: { ground: '#5fe0a8', ink: '#b7a2ff' },
   lilac: { ground: '#b7a2ff', ink: '#5fe0a8' },
 }

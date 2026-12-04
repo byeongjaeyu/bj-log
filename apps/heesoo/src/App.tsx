@@ -104,7 +104,7 @@ function Home() {
     <main>
       <title>heesoo</title>
 
-      <Poster tone="lemon" size="full" plan={!scene.painted}>
+      <Poster tone="pink" size="full" plan={!scene.painted}>
         {/* data-part: 기획안 단계에서 점선 상자에 붙는 이름표 */}
         <div className="visual-area" aria-hidden="true">
           <div
