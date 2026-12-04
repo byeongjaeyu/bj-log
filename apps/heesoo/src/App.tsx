@@ -2,21 +2,31 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, Route, Routes, useLocation, useNavigationType, useParams } from 'react-router'
 import Poster from './Poster.tsx'
 import { findPost, posts } from './posts.ts'
+import { DogSticker, RabbitSticker } from './Stickers.tsx'
 import { toneOf, toneStyle } from './tones.ts'
 
 const PostBody = lazy(() => import('./PostBody.tsx'))
 const Comments = lazy(() => import('./Comments.tsx'))
 
 // 첫 화면은 기획안(와이어프레임)으로 열려서, 디자이너가 작업하듯 차례로 완성된다.
-// 커서가 제목 → 소개 문구 → 버튼을 하나씩 골라 완성하고, 마지막에 배경에 색을 칠한다.
+// 커서가 제목 → 소개 문구 → 버튼을 하나씩 골라 완성하고, 배경에 색을 칠한 다음,
+// 강아지와 토끼 스티커를 한 장씩 붙이고 끝난다.
 type Part = 'headline' | 'pitch' | 'button'
-type Spot = Part | 'visual'
+type Spot = Part | 'visual' | 'dog' | 'rabbit'
 
 const PARTS: Part[] = ['headline', 'pitch', 'button']
 
 // 장면 목록. ms: 이 장면에 머무는 시간, at: 커서가 가 있는 곳, picked: 선택 표시가 된 것,
-// built: 완성된 부품 수(PARTS 순서대로), painted: 배경에 색을 칠했는가.
-const SCENES: { ms: number; at?: Spot; picked?: Part; built: number; painted?: boolean }[] = [
+// built: 완성된 부품 수(PARTS 순서대로), painted: 배경에 색을 칠했는가,
+// stuck: 붙인 스티커 수(강아지, 토끼 순서).
+const SCENES: {
+  ms: number
+  at?: Spot
+  picked?: Part
+  built: number
+  painted?: boolean
+  stuck?: number
+}[] = [
   { ms: 500, built: 0 },
   { ms: 450, at: 'headline', built: 0 },
   { ms: 220, at: 'headline', picked: 'headline', built: 0 },
@@ -28,8 +38,12 @@ const SCENES: { ms: number; at?: Spot; picked?: Part; built: number; painted?: b
   { ms: 200, at: 'button', picked: 'button', built: 2 },
   { ms: 280, at: 'button', built: 3 },
   { ms: 480, at: 'visual', built: 3 },
-  { ms: 1000, at: 'visual', built: 3, painted: true },
-  { ms: 0, built: 3, painted: true },
+  { ms: 800, at: 'visual', built: 3, painted: true },
+  { ms: 420, at: 'dog', built: 3, painted: true },
+  { ms: 320, at: 'dog', built: 3, painted: true, stuck: 1 },
+  { ms: 400, at: 'rabbit', built: 3, painted: true, stuck: 1 },
+  { ms: 450, at: 'rabbit', built: 3, painted: true, stuck: 2 },
+  { ms: 0, built: 3, painted: true, stuck: 2 },
 ]
 
 const LAST_SCENE = SCENES.length - 1
@@ -43,6 +57,7 @@ function Home() {
   )
   const cursorRef = useRef<HTMLDivElement>(null)
   const scene = SCENES[sceneIndex]
+  const stuck = scene.stuck ?? 0
 
   useEffect(() => {
     introPlayed = true
@@ -133,6 +148,17 @@ function Home() {
             data-spot="visual"
             data-wire={scene.painted ? undefined : ''}
           />
+          {/* 색을 칠한 다음 커서가 붙이는 스티커 */}
+          <div className="sticker sticker-dog" data-spot="dog" data-stuck={stuck >= 1 ? '' : undefined}>
+            <DogSticker />
+          </div>
+          <div
+            className="sticker sticker-rabbit"
+            data-spot="rabbit"
+            data-stuck={stuck >= 2 ? '' : undefined}
+          >
+            <RabbitSticker />
+          </div>
         </div>
 
         <h1 className="headline">

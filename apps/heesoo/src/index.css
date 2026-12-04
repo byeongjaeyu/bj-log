@@ -353,7 +353,6 @@ span.wire {
   flex: 1 1 0;
   align-self: stretch;
   min-height: 0;
-  overflow: hidden;
   container-type: size;
 }
 
@@ -387,6 +386,59 @@ span.wire {
 /* 남는 공간이 너무 낮으면 상자를 아예 그리지 않는다 */
 @container (max-height: 150px) {
   .visual-slot {
+    display: none;
+  }
+}
+
+/* 스티커. 색을 칠한 다음 커서가 한 장씩 붙인다.
+   크기는 남는 공간(.visual-area)에 맞춰 정한다. 위로는 조금 넘칠 수 있는데,
+   그 위에 .poster-body 의 여백(56px)이 있어서 머리말과 겹치지 않는다. */
+.sticker {
+  --size: min(78cqh, 42cqw, 190px);
+  position: absolute;
+  width: var(--size);
+  height: var(--size);
+}
+
+.sticker-dog {
+  right: calc(10px + var(--size) * 1.02);
+  bottom: 16px;
+}
+
+.sticker-rabbit {
+  right: 10px;
+  bottom: calc(16px + var(--size) * 0.3);
+}
+
+/* 붙이기 전에는 종이에서 떠 있다가(크고 투명), 꾹 눌려 붙는다. */
+.sticker svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  opacity: 0;
+  transform: rotate(var(--tilt)) scale(1.35);
+  filter: drop-shadow(0 1.5px 0 rgb(20 21 26 / 0.16)) drop-shadow(0 7px 9px rgb(20 21 26 / 0.12));
+  transition:
+    transform 0.3s cubic-bezier(0.3, 1.5, 0.5, 1),
+    opacity 0.12s ease;
+}
+
+.sticker-dog svg {
+  --tilt: -9deg;
+}
+
+.sticker-rabbit svg {
+  --tilt: 8deg;
+}
+
+.sticker[data-stuck] svg {
+  opacity: 1;
+  transform: rotate(var(--tilt)) scale(1);
+}
+
+@container (max-height: 150px) {
+  .sticker {
     display: none;
   }
 }
@@ -739,6 +791,7 @@ a.creative:hover {
   .bars,
   .pitch .cta,
   .visual-slot,
+  .sticker svg,
   .wire::before,
   .wire::after,
   .designer-cursor {
