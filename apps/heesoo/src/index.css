@@ -1,0 +1,70 @@
+:root {
+  --bg: #fbf6ee;
+  --fg: #2e2a25;
+  --muted: #857a6c;
+  --accent: #b4532a;
+  --line: #e6dccb;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1d1a17;
+    --fg: #efe7da;
+    --muted: #a3978a;
+    --accent: #e58a5c;
+    --line: #3a342d;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'Iowan Old Style', 'Apple SD Gothic Neo', 'Nanum Myeongjo', Georgia, serif;
+  line-height: 1.75;
+}
+
+.page {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 64px 16px;
+}
+
+header {
+  text-align: center;
+  padding-bottom: 32px;
+  margin-bottom: 40px;
+  border-bottom: 1px solid var(--line);
+}
+
+.title {
+  font-size: 2rem;
+  font-weight: 700;
+  font-style: italic;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.tagline {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+h2 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0 0 12px;
+}
+
+.empty {
+  color: var(--muted);
+}
+
+a {
+  color: var(--accent);
+}

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>페이지를 찾을 수 없습니다</title>
+    <script>
+      // GitHub Pages는 없는 주소에 이 파일 하나만 내려준다.
+      // /heesoo/... 나 /bj/... 로 들어온 주소면 원래 주소를 저장해 두고 해당 앱으로 보낸다.
+      // 앱이 시작할 때(src/main.tsx) 저장된 주소를 복원한다.
+      var app = location.pathname.split('/')[1]
+      if (app === 'heesoo' || app === 'bj') {
+        var base = '/' + app + '/'
+        sessionStorage.setItem(
+          'spa-redirect:' + base,
+          location.pathname + location.search + location.hash,
+        )
+        location.replace(base)
+      }
+    </script>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 16px;
+        font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+        text-align: center;
+        color-scheme: light dark;
+      }
+    </style>
+  </head>
+  <body>
+    <p>페이지를 찾을 수 없습니다. <a href="/">처음으로</a></p>
+  </body>
+</html>

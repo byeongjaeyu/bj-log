@@ -61,3 +61,8 @@ footer {
 a {
   color: var(--accent);
 }
+
+h1 a {
+  color: inherit;
+  text-decoration: none;
+}

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>blog.heesoo.online</title>
+    <style>
+      :root { --bg: #ffffff; --fg: #1a1a1a; --muted: #6b6b6b; --line: #e3e3e3; }
+      @media (prefers-color-scheme: dark) {
+        :root { --bg: #121212; --fg: #eaeaea; --muted: #9a9a9a; --line: #2e2e2e; }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 16px;
+        background: var(--bg);
+        color: var(--fg);
+        font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+      }
+      nav { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; }
+      a {
+        display: block;
+        min-width: 160px;
+        padding: 24px 32px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        color: inherit;
+        text-align: center;
+        text-decoration: none;
+        font-size: 1.25rem;
+        font-weight: 600;
+      }
+      a:hover { border-color: var(--fg); }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <a href="/heesoo/">heesoo</a>
+      <a href="/bj/">bj</a>
+    </nav>
+  </body>
+</html>

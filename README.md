@@ -1,32 +1,28 @@
-# React + TypeScript + Vite
+# bj-log
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+https://blog.heesoo.online 에 올라가는 블로그 모노레포. pnpm workspaces + Turborepo.
 
-Currently, two official plugins are available:
+| 경로 | 앱 |
+| --- | --- |
+| `/` | `landing/` — 두 블로그로 가는 정적 페이지 |
+| `/heesoo/` | `apps/heesoo` — Vite + React + TypeScript |
+| `/bj/` | `apps/bj` — Vite + React + TypeScript |
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+두 앱은 코드·스타일·라우터를 공유하지 않는다. 서로를 가리키는 링크도 두지 않는다.
 
-## React Compiler
+## 명령
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+pnpm install
+pnpm dev                    # 모든 앱 dev 서버
+pnpm --filter bj dev        # 한 앱만
+pnpm lint
+pnpm build                  # 모든 앱 빌드 후 dist/ 하나로 합침 (scripts/assemble.mjs)
+pnpm preview                # 합쳐진 dist/ 를 GitHub Pages처럼 서비스 (http://localhost:4173)
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## 배포
+
+`main`에 푸시하면 GitHub Actions(`.github/workflows/deploy.yml`)가 린트·빌드 후 `dist/`를 GitHub Pages에 올린다.
+
+GitHub Pages는 없는 주소에 루트 `404.html` 하나만 내려준다. `landing/404.html`이 `/heesoo/...`, `/bj/...` 주소를 해당 앱으로 넘기고, 각 앱의 `src/main.tsx`가 원래 주소를 복원한다. 앱을 추가하면 `landing/404.html`의 앱 이름 목록에도 넣어야 한다.

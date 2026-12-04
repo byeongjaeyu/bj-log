@@ -22,14 +22,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # pnpm 버전은 package.json의 packageManager를 따른다.
+      - uses: pnpm/action-setup@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: lts/*
-          cache: npm
+          cache: pnpm
 
-      - run: npm ci
-      - run: npm run lint
-      - run: npm run build
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      # 모든 앱을 빌드하고 dist/ 하나로 합친다 (scripts/assemble.mjs).
+      - run: pnpm build
 
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
