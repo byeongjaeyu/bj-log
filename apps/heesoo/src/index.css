@@ -394,21 +394,23 @@ span.wire {
    크기는 남는 공간(.visual-area)에 맞춰 정한다. 위로는 조금 넘칠 수 있는데,
    그 위에 .poster-body 의 여백(56px)이 있어서 머리말과 겹치지 않는다. */
 .sticker {
-  --size: min(78cqh, 42cqw, 190px);
+  --size: min(72cqh, 42cqw, 190px);
+  /* 제목과 붙어 보이지 않게 아래를 띄운다 */
+  --lift: clamp(40px, 14cqh, 52px);
   position: absolute;
 }
 
 /* 희수: 세로로 긴 그림(16×23 칸) */
 .sticker-hee {
   right: 10px;
-  bottom: 8px;
+  bottom: var(--lift);
   height: calc(var(--size) * 1.25);
 }
 
 /* 보리: 희수 왼쪽 발치에 (14×14 칸) */
 .sticker-bori {
   right: calc(18px + var(--size) * 1.25 * 16 / 23);
-  bottom: 4px;
+  bottom: calc(var(--lift) - 4px);
   height: calc(var(--size) * 0.74);
 }
 
