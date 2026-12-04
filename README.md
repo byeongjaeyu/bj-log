@@ -10,6 +10,25 @@ https://blog.heesoo.online 에 올라가는 블로그 모노레포. pnpm workspa
 
 두 앱은 코드·스타일·라우터를 공유하지 않는다. 서로를 가리키는 링크도 두지 않는다.
 
+## 글 쓰기
+
+글은 각 앱의 `posts/*.md` 마크다운 파일이다. 파일 이름이 글 주소가 된다 (`apps/bj/posts/my-post.md` → `/bj/posts/my-post`).
+
+```md
+---
+title: 제목
+slug: my-post
+date: 2026-12-04
+description: 글 목록에 보이는 요약
+---
+
+본문 (마크다운)
+```
+
+- **Pages CMS:** https://app.pagescms.org 에서 이 저장소를 열어 글을 쓰고 저장하면 `main`에 커밋되고 자동 배포된다. 편집 화면 구성은 `.pages.yml`에 있다.
+- **직접:** `posts/`에 `.md` 파일을 추가해 푸시한다.
+- **이미지:** `apps/<앱>/public/media/`에 두고 본문에서 `/<앱>/media/파일이름`으로 쓴다.
+
 ## 명령
 
 ```bash

@@ -1,0 +1,100 @@
+# Pages CMS (https://app.pagescms.org) 설정.
+# 이 파일은 CMS에서 무엇을 편집할 수 있는지만 정한다. 빌드·배포와는 무관하다.
+# CMS에서 저장하면 main에 커밋되고, GitHub Actions가 사이트를 다시 배포한다.
+
+media:
+  - name: heesoo-media
+    label: 희수 이미지
+    input: apps/heesoo/public/media
+    output: /heesoo/media
+    categories: [image]
+    rename: safe
+  - name: bj-media
+    label: BJ 이미지
+    input: apps/bj/public/media
+    output: /bj/media
+    categories: [image]
+    rename: safe
+
+content:
+  - name: heesoo-posts
+    label: 희수 글
+    type: collection
+    path: apps/heesoo/posts
+    # 파일 이름이 곧 글 주소가 된다: posts/my-post.md → /heesoo/posts/my-post
+    filename: '{fields.slug}.md'
+    subfolders: false
+    view:
+      fields: [title, date]
+      primary: title
+      sort: [date, title]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: 제목
+        type: string
+        required: true
+      - name: slug
+        label: 주소
+        description: 글 주소에 쓰이는 이름. 영문 소문자, 숫자, 하이픈(-)만. 예) my-first-post
+        type: string
+        required: true
+        pattern:
+          regex: '^[a-z0-9]+(-[a-z0-9]+)*$'
+          message: 영문 소문자, 숫자, 하이픈(-)만 쓸 수 있어요.
+      - name: date
+        label: 날짜
+        type: date
+        required: true
+      - name: description
+        label: 요약
+        description: 글 목록에 제목 아래로 보이는 한두 줄.
+        type: text
+      - name: body
+        label: 본문
+        type: rich-text
+        options:
+          media: heesoo-media
+
+  - name: bj-posts
+    label: BJ 글
+    type: collection
+    path: apps/bj/posts
+    # 파일 이름이 곧 글 주소가 된다: posts/my-post.md → /bj/posts/my-post
+    filename: '{fields.slug}.md'
+    subfolders: false
+    view:
+      fields: [title, date]
+      primary: title
+      sort: [date, title]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: 제목
+        type: string
+        required: true
+      - name: slug
+        label: 주소
+        description: 글 주소에 쓰이는 이름. 영문 소문자, 숫자, 하이픈(-)만. 예) my-first-post
+        type: string
+        required: true
+        pattern:
+          regex: '^[a-z0-9]+(-[a-z0-9]+)*$'
+          message: 영문 소문자, 숫자, 하이픈(-)만 쓸 수 있어요.
+      - name: date
+        label: 날짜
+        type: date
+        required: true
+      - name: description
+        label: 요약
+        description: 글 목록에 제목 아래로 보이는 한두 줄.
+        type: text
+      - name: body
+        label: 본문
+        type: rich-text
+        options:
+          media: bj-media
