@@ -1,56 +1,153 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, Route, Routes, useLocation, useNavigationType, useParams } from 'react-router'
 import Poster from './Poster.tsx'
 import { findPost, posts } from './posts.ts'
-import { toneOf, toneStyle, type Tone } from './tones.ts'
+import { toneOf, toneStyle } from './tones.ts'
 
 const PostBody = lazy(() => import('./PostBody.tsx'))
 const Comments = lazy(() => import('./Comments.tsx'))
 
-// 첫 화면 광고의 두 시안. 색과 문구가 다르다. 늘 A안으로 열리고, 버튼을 눌러야 바뀐다.
-const VARIANTS: Record<'A' | 'B', { tone: Tone; lines: [string, string] }> = {
-  A: { tone: 'lemon', lines: ['팔리는 화면을', '디자인합니다.'] },
-  B: { tone: 'coral', lines: ['광고 한 장으로', '설득합니다.'] },
-}
+// 첫 화면은 기획안(와이어프레임)으로 열려서, 디자이너가 작업하듯 차례로 완성된다.
+// 커서가 제목 → 소개 문구 → 버튼을 하나씩 골라 완성하고, 마지막에 배경에 색을 칠한다.
+type Part = 'headline' | 'pitch' | 'button'
+type Spot = Part | 'visual'
+
+const PARTS: Part[] = ['headline', 'pitch', 'button']
+
+// 장면 목록. ms: 이 장면에 머무는 시간, at: 커서가 가 있는 곳, picked: 선택 표시가 된 것,
+// built: 완성된 부품 수(PARTS 순서대로), painted: 배경에 색을 칠했는가.
+const SCENES: { ms: number; at?: Spot; picked?: Part; built: number; painted?: boolean }[] = [
+  { ms: 500, built: 0 },
+  { ms: 450, at: 'headline', built: 0 },
+  { ms: 220, at: 'headline', picked: 'headline', built: 0 },
+  { ms: 300, at: 'headline', built: 1 },
+  { ms: 400, at: 'pitch', built: 1 },
+  { ms: 200, at: 'pitch', picked: 'pitch', built: 1 },
+  { ms: 280, at: 'pitch', built: 2 },
+  { ms: 350, at: 'button', built: 2 },
+  { ms: 200, at: 'button', picked: 'button', built: 2 },
+  { ms: 280, at: 'button', built: 3 },
+  { ms: 480, at: 'visual', built: 3 },
+  { ms: 1000, at: 'visual', built: 3, painted: true },
+  { ms: 0, built: 3, painted: true },
+]
+
+const LAST_SCENE = SCENES.length - 1
+
+// 이 장면은 페이지를 열 때 한 번만 나온다. (글을 보고 돌아왔을 때 또 나오면 번거롭다.)
+let introPlayed = false
 
 function Home() {
-  const [variant, setVariant] = useState<'A' | 'B'>('A')
-  const { tone, lines } = VARIANTS[variant]
+  const [sceneIndex, setSceneIndex] = useState(() =>
+    introPlayed || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? LAST_SCENE : 0,
+  )
+  const cursorRef = useRef<HTMLDivElement>(null)
+  const scene = SCENES[sceneIndex]
+
+  useEffect(() => {
+    introPlayed = true
+  }, [])
+
+  // 다음 장면으로 넘어간다.
+  useEffect(() => {
+    if (sceneIndex >= LAST_SCENE) return
+    const timer = setTimeout(() => setSceneIndex(sceneIndex + 1), scene.ms)
+    return () => clearTimeout(timer)
+  }, [sceneIndex, scene.ms])
+
+  // 기다리지 않고 누르거나 스크롤하면 바로 완성된 화면을 보여 준다.
+  useEffect(() => {
+    if (sceneIndex >= LAST_SCENE) return
+    const finish = () => setSceneIndex(LAST_SCENE)
+    const events = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const
+    for (const name of events) window.addEventListener(name, finish, { passive: true })
+    return () => {
+      for (const name of events) window.removeEventListener(name, finish)
+    }
+  }, [sceneIndex])
+
+  // 커서를 이번 장면의 자리로 옮긴다. 배경을 칠할 때는 그 자리에서부터 색이 번지게 한다.
+  useEffect(() => {
+    const cursor = cursorRef.current
+    const frame = cursor?.offsetParent
+    const poster = cursor?.closest<HTMLElement>('.poster')
+    if (!cursor || !frame || !poster) return
+
+    const bounds = frame.getBoundingClientRect()
+    const target = scene.at && frame.querySelector(`[data-spot='${scene.at}']`)?.getBoundingClientRect()
+
+    let x = bounds.width * 0.8
+    let y = bounds.height * (scene.at ? 0.22 : 0.9)
+    if (target && target.width > 0) {
+      x = target.left - bounds.left + Math.min(target.width * 0.55, target.width - 14)
+      y = target.top - bounds.top + target.height * 0.62
+    }
+    cursor.style.transform = `translate(${x}px, ${y}px)`
+
+    if (scene.at === 'visual') {
+      const area = poster.getBoundingClientRect()
+      poster.style.setProperty('--origin-x', `${((bounds.left + x - area.left) / area.width) * 100}%`)
+      poster.style.setProperty('--origin-y', `${((bounds.top + y - area.top) / area.height) * 100}%`)
+    }
+  }, [scene.at])
+
+  // 아직 완성되지 않은 부품에는 data-wire 가, 지금 고른 부품에는 data-picked 가 붙는다.
+  function wire(part: Part) {
+    return {
+      'data-spot': part,
+      'data-wire': PARTS.indexOf(part) >= scene.built ? '' : undefined,
+      'data-picked': scene.picked === part ? '' : undefined,
+    }
+  }
 
   return (
     <main>
       <title>heesoo</title>
 
-      <Poster tone={tone} size="full">
+      <Poster tone="lemon" size="full" plan={!scene.painted}>
+        {/* data-part: 기획안 단계에서 점선 상자에 붙는 이름표 */}
+        <div className="visual-area" aria-hidden="true">
+          <div
+            className="visual-slot wire"
+            data-part="비주얼"
+            data-spot="visual"
+            data-wire={scene.painted ? undefined : ''}
+          />
+        </div>
+
         <h1 className="headline">
-          {lines[0]}
-          <br />
-          {lines[1]}
+          <span className="wire" data-part="메인 카피" {...wire('headline')}>
+            기획안이
+            <br />
+            화면이 됩니다.
+          </span>
         </h1>
 
-        <div className="hero-foot">
-          <div className="pitch">
-            <p>
-              B2B 커머스의 광고와 마케팅을 디자인해요. 배너 한 장이 클릭으로 이어지기까지 고민한
-              것들을 여기에 적어 둡니다.
-            </p>
+        <div className="pitch">
+          <p className="wire" data-part="소개 문구" {...wire('pitch')}>
+            <span className="bars">
+              UI·UX를 설계하는 프로덕트 디자이너예요. 기획안 한 장이 쓰기 편한 화면이 되기까지
+              고민한 것들을 여기에 적어 둡니다.
+            </span>
+          </p>
+          <span className="wire" data-part="버튼" {...wire('button')}>
             <a href="#posts" className="cta">
               글 목록 보기
             </a>
-          </div>
+          </span>
+        </div>
 
-          <div className="variant" role="group" aria-label="시안 고르기">
-            {(['A', 'B'] as const).map((name) => (
-              <button
-                key={name}
-                type="button"
-                aria-pressed={variant === name}
-                onClick={() => setVariant(name)}
-              >
-                {name}안
-              </button>
-            ))}
-          </div>
+        {/* 작업 중인 디자이너의 커서 */}
+        <div
+          className="designer-cursor"
+          ref={cursorRef}
+          data-on={scene.at ? '' : undefined}
+          aria-hidden="true"
+        >
+          <svg viewBox="0 0 22 22">
+            <path d="M3 2.5 18.5 9l-6.6 2.2-2.4 6.6z" />
+          </svg>
+          <span>heesoo</span>
         </div>
       </Poster>
 

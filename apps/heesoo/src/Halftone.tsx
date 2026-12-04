@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react'
 // 평소에는 오른쪽 위 모서리에서 굵고 반대쪽으로 갈수록 잘아지는 점들이고,
 // 커서가 지나가면 그 주변 점이 부풀어 서로 붙는다. 커서가 멈추거나 떠나면 다시 가라앉는다.
 // 부모(.poster)를 꽉 채우며, 점 색(ink)이 바뀌면 물결이 한 번 퍼진다.
+// active 가 false 면 아무것도 그리지 않고, true 로 바뀌는 순간 점이 모서리부터 다시 번져 나온다.
 
 const STEP = 11 // 줄 간격(px). 줄마다 반 칸씩 엇갈려 45° 기울어진 격자가 된다
 const PITCH = STEP * Math.SQRT2 // 이웃한 점 사이 거리
@@ -11,13 +12,16 @@ const MAX_RADIUS = PITCH * 0.7 // 농도 100%일 때 반지름. 이웃 점과 �
 const REACH = 230 // 커서가 점을 키우는 거리(px)
 const IDLE_MS = 900 // 커서가 이만큼 멈춰 있으면 점이 가라앉기 시작한다
 const INTRO_MS = 1100 // 처음 열릴 때 점이 모서리부터 번져 나오는 시간
+const REVEAL_DELAY_MS = 250 // 꺼져 있다가 켜질 때, 지면 색이 먼저 번지도록 잠깐 기다린다
 const RIPPLE_MS = 1000 // 색이 바뀔 때 물결이 퍼지는 시간
 const RIPPLE_WIDTH = 150 // 물결 띠의 두께(px)
 
-function Halftone({ ink }: { ink: string }) {
+function Halftone({ ink, active = true }: { ink: string; active?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null)
   const inkRef = useRef(ink)
+  const activeRef = useRef(active)
   const applyInkRef = useRef<() => void>(() => {})
+  const applyActiveRef = useRef<() => void>(() => {})
 
   useEffect(() => {
     const canvas = ref.current
@@ -43,6 +47,7 @@ function Halftone({ ink }: { ink: string }) {
     let rippleX = 0
     let rippleY = 0
     let currentInk = inkRef.current
+    let shown = activeRef.current
 
     function resize() {
       const rect = canvas!.getBoundingClientRect()
@@ -83,10 +88,11 @@ function Halftone({ ink }: { ink: string }) {
     // 한 장을 그리고, 아직 움직이는 것이 있으면 true 를 돌려준다.
     function draw(now: number) {
       context!.clearRect(0, 0, width, height)
+      if (!shown) return false
 
       const still = reducedMotion.matches
       const pointerActive = !still && now - lastMove < IDLE_MS
-      const intro = still ? 1 : Math.min(1, (now - startedAt) / INTRO_MS)
+      const intro = still ? 1 : Math.max(0, Math.min(1, (now - startedAt) / INTRO_MS))
       const ripple = !still && rippleAt ? (now - rippleAt) / RIPPLE_MS : 1
       const rippleRadius = ripple * (Math.hypot(width, height) + RIPPLE_WIDTH)
 
@@ -176,6 +182,8 @@ function Halftone({ ink }: { ink: string }) {
       if (inkRef.current === currentInk) return
       currentInk = inkRef.current
 
+      // 꺼져 있을 때는 색만 바꿔 둔다. 켜질 때 번져 나오는 것으로 충분하다.
+      if (!shown) return
       if (reducedMotion.matches) {
         draw(performance.now())
         return
@@ -187,6 +195,16 @@ function Halftone({ ink }: { ink: string }) {
       rippleY = inside ? clientY - rect.top : height / 2
       rippleAt = performance.now()
       wake()
+    }
+
+    // 켜지면 점이 모서리부터 다시 번져 나온다.
+    applyActiveRef.current = () => {
+      if (activeRef.current === shown) return
+      shown = activeRef.current
+      rippleAt = 0
+      if (shown) startedAt = performance.now() + REVEAL_DELAY_MS
+      if (shown && !reducedMotion.matches) wake()
+      else draw(performance.now())
     }
 
     const observer = new ResizeObserver(resize)
@@ -206,6 +224,7 @@ function Halftone({ ink }: { ink: string }) {
       cancelAnimationFrame(frame)
       observer.disconnect()
       applyInkRef.current = () => {}
+      applyActiveRef.current = () => {}
       window.removeEventListener('pointermove', onPointerMove)
       window.removeEventListener('pointerup', onPointerGone)
       window.removeEventListener('pointercancel', onPointerGone)
@@ -219,6 +238,11 @@ function Halftone({ ink }: { ink: string }) {
     inkRef.current = ink
     applyInkRef.current()
   }, [ink])
+
+  useEffect(() => {
+    activeRef.current = active
+    applyActiveRef.current()
+  }, [active])
 
   return <canvas ref={ref} className="halftone" aria-hidden="true" />
 }
