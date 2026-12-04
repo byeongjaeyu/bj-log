@@ -115,9 +115,19 @@ a {
 
 /* ── 색 지면 (src/Poster.tsx) ── */
 
+/* 지면은 화면 맨 위에 고정되어 있고, 스크롤하면 아래에서부터 가려져 머리말 한 줄(--bar)만 남는다.
+   가려진 높이(--cut)와 접힌 정도(--collapse, 0~1)는 Poster.tsx 가 정한다. */
 .poster {
-  position: relative;
+  --collapse: 0;
+  --cut: 0px;
+  --bar: 64px;
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 5;
   overflow: hidden;
+  clip-path: inset(0 0 var(--cut) 0);
   /* 맨 밑은 기획안의 모눈종이. 그 위를 ::before 의 지면 색이 덮는다. */
   background-color: var(--plan-paper);
   background-image:
@@ -183,15 +193,81 @@ a {
   flex-direction: column;
   align-items: flex-start;
   justify-content: flex-end;
-  padding: 56px 0 clamp(28px, 5vw, 56px);
+  padding: 53px 0 clamp(28px, 5vw, 56px);
 }
 
+/* 다 접혔을 때 머리말 아래에 생기는 가는 선 */
+.poster::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--bar) - 1px);
+  right: 0;
+  left: 0;
+  height: 1px;
+  background-color: rgb(20 21 26 / 0.16);
+  opacity: clamp(0, calc((var(--collapse) - 0.97) * 40), 1);
+}
+
+/* 내용. 지면이 접히는 만큼 머리말 쪽(왼쪽 위)으로 줄어들어, 남은 자리에 늘 꼭 맞는다.
+   줄어드는 중심(transform-origin)은 Poster.tsx 가 정한다. 끝에 가서는 옅어지며 사라진다. */
+.poster-zoom {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  align-self: stretch;
+  transform: scale(calc(1 - var(--collapse)));
+  opacity: clamp(0, calc((0.85 - var(--collapse)) * 4), 1);
+  will-change: transform;
+}
+
+/* 머리말. 지면이 다 접히면 이 줄만 남는다. */
 .site-header {
+  position: relative;
+  z-index: 4;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 16px;
-  padding: 24px 0 0;
+  padding: 20px 0 18px;
+  line-height: 1.2;
+}
+
+/* 이름과, 그 옆에 붙는 작은 스티커 */
+.brand {
+  position: relative;
+}
+
+.brand-stickers {
+  position: absolute;
+  /* 이름 줄의 가운데에 맞춘다. (transform 으로 옮기면 날아오는 스티커가 자리를 잘못 잰다) */
+  top: calc(50% - 21px);
+  left: calc(100% + 12px);
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 42px;
+  /* 큰 스티커가 날아와 닿는 순간에 나타난다 */
+  opacity: clamp(0, calc((var(--collapse) - 0.64) * 100), 1);
+}
+
+.brand-sticker {
+  display: block;
+}
+
+.brand-sticker svg {
+  display: block;
+  height: 100%;
+  filter: drop-shadow(0 0.5px 0 rgb(20 21 26 / 0.16)) drop-shadow(0 1.5px 2px rgb(20 21 26 / 0.12));
+}
+
+.brand-bori {
+  height: 25px;
+  rotate: -7deg;
+}
+
+.brand-hee {
+  height: 42px;
+  rotate: 5deg;
 }
 
 .wordmark {
@@ -350,6 +426,8 @@ span.wire {
    그래서 화면이 낮아도 제목과 겹치지 않는다. */
 .visual-area {
   position: relative;
+  /* 스티커가 줄어드는 제목 위로 날아간다 */
+  z-index: 5;
   flex: 1 1 0;
   align-self: stretch;
   min-height: 0;
@@ -397,7 +475,18 @@ span.wire {
   --size: min(72cqh, 42cqw, 190px);
   /* 제목과 붙어 보이지 않게 아래를 띄운다 */
   --lift: clamp(40px, 14cqh, 52px);
+  /* 스크롤하면 머리말의 제 자리로 날아가며 작아진다. 갈 길(--fly-x, --fly-y)과
+     마지막 크기(--fly-s)는 Poster.tsx 가 정한다. 닿으면 머리말의 작은 스티커와 바뀐다. */
+  --fly: clamp(0, calc((var(--collapse) - 0.05) / 0.6), 1);
+  --fly-x: 0px;
+  --fly-y: 0px;
+  --fly-s: 1;
   position: absolute;
+  transform-origin: 0 0;
+  transform: translate(calc(var(--fly-x) * var(--fly)), calc(var(--fly-y) * var(--fly)))
+    scale(calc(1 + (var(--fly-s) - 1) * var(--fly)));
+  opacity: clamp(0, calc((0.65 - var(--collapse)) * 100), 1);
+  will-change: transform;
 }
 
 /* 희수: 세로로 긴 그림(16×23 칸) */
@@ -502,7 +591,7 @@ span.wire {
   position: absolute;
   top: 0;
   left: 0;
-  z-index: 3;
+  z-index: 6;
   opacity: 0;
   pointer-events: none;
   transition:
@@ -546,8 +635,11 @@ span.wire {
 
 .sheet {
   padding-top: clamp(40px, 7vw, 88px);
-  /* "글 목록 보기"로 내려왔을 때 지면 끝이 살짝 보이게 */
-  scroll-margin-top: -1px;
+  /* "글 목록 보기"로 내려왔을 때 접힌 머리말 바로 아래에서 시작하게 */
+  scroll-margin-top: 64px;
+  /* 글이 적어도 지면이 끝까지 접힐 만큼은 스크롤되게 한다 */
+  min-height: calc(100vh - 64px);
+  min-height: calc(100dvh - 64px);
 }
 
 /* 글 목록: 글 하나가 배너 한 장 */
@@ -836,6 +928,14 @@ a.creative:hover {
   padding: 64px 0 40px;
   color: var(--muted);
   font-size: 13px;
+}
+
+/* 동작 줄이기: 줄어들거나 날아가지 않고, 아래에서부터 가려지기만 한다 */
+@media (prefers-reduced-motion: reduce) {
+  .poster-zoom,
+  .sticker {
+    transform: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

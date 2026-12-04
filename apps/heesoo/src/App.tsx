@@ -140,24 +140,44 @@ function Home() {
     <main>
       <title>heesoo</title>
 
-      <Poster tone="pink" size="full" plan={!scene.painted}>
-        {/* data-part: 기획안 단계에서 점선 상자에 붙는 이름표 */}
-        <div className="visual-area" aria-hidden="true">
-          <div
-            className="visual-slot wire"
-            data-part="비주얼"
-            data-spot="visual"
-            data-wire={scene.painted ? undefined : ''}
-          />
-          {/* 색을 칠한 다음 커서가 붙이는 스티커 */}
-          <div className="sticker sticker-bori" data-spot="bori" data-stuck={stuck >= 1 ? '' : undefined}>
-            <PixelArt rows={BORI_TONGUE} edge={1} />
-          </div>
-          <div className="sticker sticker-hee" data-spot="hee" data-stuck={stuck >= 2 ? '' : undefined}>
-            <PixelArt rows={HEESOO} edge={1} />
-          </div>
-        </div>
+      <Poster
+        tone="pink"
+        size="full"
+        plan={!scene.painted}
+        aside={
+          <>
+            {/* data-part: 기획안 단계에서 점선 상자에 붙는 이름표 */}
+            <div className="visual-area" aria-hidden="true">
+              <div
+                className="visual-slot wire"
+                data-part="비주얼"
+                data-spot="visual"
+                data-wire={scene.painted ? undefined : ''}
+              />
+              {/* 색을 칠한 다음 커서가 붙이는 스티커 */}
+              <div className="sticker sticker-bori" data-spot="bori" data-fly="bori" data-stuck={stuck >= 1 ? '' : undefined}>
+                <PixelArt rows={BORI_TONGUE} edge={1} />
+              </div>
+              <div className="sticker sticker-hee" data-spot="hee" data-fly="hee" data-stuck={stuck >= 2 ? '' : undefined}>
+                <PixelArt rows={HEESOO} edge={1} />
+              </div>
+            </div>
 
+            {/* 작업 중인 디자이너의 커서 */}
+            <div
+              className="designer-cursor"
+              ref={cursorRef}
+              data-on={scene.at ? '' : undefined}
+              aria-hidden="true"
+            >
+              <svg viewBox="0 0 22 22">
+                <path d="M3 2.5 18.5 9l-6.6 2.2-2.4 6.6z" />
+              </svg>
+              <span>heesoo</span>
+            </div>
+          </>
+        }
+      >
         <h1 className="headline">
           <span className="wire" data-part="메인 카피" {...wire('headline')}>
             기획안이
@@ -178,19 +198,6 @@ function Home() {
               글 목록 보기
             </a>
           </span>
-        </div>
-
-        {/* 작업 중인 디자이너의 커서 */}
-        <div
-          className="designer-cursor"
-          ref={cursorRef}
-          data-on={scene.at ? '' : undefined}
-          aria-hidden="true"
-        >
-          <svg viewBox="0 0 22 22">
-            <path d="M3 2.5 18.5 9l-6.6 2.2-2.4 6.6z" />
-          </svg>
-          <span>heesoo</span>
         </div>
       </Poster>
 
