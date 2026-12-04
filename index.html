@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>bj-log</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --fg: #1a1a1a;
+      --muted: #6b6b6b;
+      --accent: #3b5bdb;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #121212;
+        --fg: #eaeaea;
+        --muted: #9a9a9a;
+        --accent: #7c9cff;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+      line-height: 1.6;
+    }
+    main {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 80px 16px;
+    }
+    h1 {
+      font-size: 2.5rem;
+      margin: 0 0 8px;
+      letter-spacing: -0.02em;
+    }
+    .tagline { color: var(--muted); margin: 0 0 48px; }
+    h2 { font-size: 1.1rem; margin: 0 0 16px; }
+    .empty { color: var(--muted); }
+    footer {
+      margin-top: 80px;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>bj-log</h1>
+    <p class="tagline">개발하며 배운 것들을 기록합니다.</p>
+
+    <section>
+      <h2>최근 글</h2>
+      <p class="empty">아직 작성된 글이 없습니다.</p>
+    </section>
+
+    <footer>
+      <a href="https://github.com/byeongjaeyu/bj-log">GitHub</a>
+    </footer>
+  </main>
+</body>
+</html>
