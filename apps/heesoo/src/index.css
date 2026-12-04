@@ -78,6 +78,13 @@ html {
   }
 }
 
+/* 첫 화면이 완성되는 동안에는 스크롤을 잠근다. (App.tsx 의 Home 이 붙였다 뗀다)
+   스크롤 막대 자리는 남겨 두어, 잠금이 풀릴 때 화면 너비가 바뀌지 않게 한다. */
+html[data-intro] {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
 body {
   margin: 0;
   background-color: var(--paper);

@@ -55,16 +55,36 @@ function Home() {
     return () => clearTimeout(timer)
   }, [sceneIndex, scene.ms])
 
-  // 기다리지 않고 누르거나 스크롤하면 바로 완성된 화면을 보여 준다.
+  // 장면이 끝날 때까지는 스크롤을 잠가 둔다. 다 완성된 다음에야 아래로 내려갈 수 있다.
+  // 기다리기 싫으면 화면을 누르거나 아무 키나 누르면 바로 완성된 화면이 된다.
+  const playing = sceneIndex < LAST_SCENE
   useEffect(() => {
-    if (sceneIndex >= LAST_SCENE) return
+    if (!playing) return
+    const root = document.documentElement
     const finish = () => setSceneIndex(LAST_SCENE)
-    const events = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const
-    for (const name of events) window.addEventListener(name, finish, { passive: true })
-    return () => {
-      for (const name of events) window.removeEventListener(name, finish)
+    const block = (event: Event) => event.preventDefault()
+    // 새로 고침으로 보던 자리가 되살아났거나 글 목록으로 건너뛰었다면 붙잡아 두지 않는다.
+    const onScroll = () => {
+      if (window.scrollY > 4) finish()
     }
-  }, [sceneIndex])
+
+    root.dataset.intro = ''
+    window.addEventListener('click', finish)
+    window.addEventListener('keydown', finish)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    // overflow 만으로 막히지 않는 브라우저(오래된 iOS)를 위해 휠과 손가락 끌기도 막는다.
+    window.addEventListener('wheel', block, { passive: false })
+    window.addEventListener('touchmove', block, { passive: false })
+    onScroll()
+    return () => {
+      delete root.dataset.intro
+      window.removeEventListener('click', finish)
+      window.removeEventListener('keydown', finish)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('wheel', block)
+      window.removeEventListener('touchmove', block)
+    }
+  }, [playing])
 
   // 커서를 이번 장면의 자리로 옮긴다. 배경을 칠할 때는 그 자리에서부터 색이 번지게 한다.
   useEffect(() => {
