@@ -3,6 +3,7 @@ import { Link, Route, Routes, useParams } from 'react-router'
 import { findPost, posts } from './posts.ts'
 
 const PostBody = lazy(() => import('./PostBody.tsx'))
+const Comments = lazy(() => import('./Comments.tsx'))
 
 function Home() {
   return (
@@ -45,6 +46,9 @@ function PostPage() {
           <PostBody body={post.body} />
         </Suspense>
       </div>
+      <Suspense fallback={null}>
+        <Comments slug={post.slug} />
+      </Suspense>
     </article>
   )
 }
