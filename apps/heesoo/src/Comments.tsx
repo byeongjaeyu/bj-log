@@ -1,4 +1,5 @@
 import Giscus from '@giscus/react'
+import { useSyncExternalStore } from 'react'
 
 // giscus: 저장소의 GitHub Discussions를 댓글·반응(좋아요) 창으로 쓴다.
 // 아래 값은 https://giscus.app 에 저장소 이름을 넣으면 나온다.
@@ -9,7 +10,17 @@ const REPO_ID = 'R_kgDOWGXL3Q'
 const CATEGORY = 'Announcements'
 const CATEGORY_ID = 'DIC_kwDOWGXL3c4DMoMT'
 
+// 댓글 창은 별도 iframe이라 블로그의 색을 물려받지 못한다.
+// 시스템 다크 모드를 따라가며, 다크에서는 배경이 투명한 테마를 써서 블로그 배경이 비치게 한다.
+const darkQuery = window.matchMedia('(prefers-color-scheme: dark)')
+
+function subscribeToScheme(onChange: () => void) {
+  darkQuery.addEventListener('change', onChange)
+  return () => darkQuery.removeEventListener('change', onChange)
+}
+
 function Comments({ slug }: { slug: string }) {
+  const dark = useSyncExternalStore(subscribeToScheme, () => darkQuery.matches)
   if (!CATEGORY_ID) return null
 
   return (
@@ -29,7 +40,7 @@ function Comments({ slug }: { slug: string }) {
         reactionsEnabled="1"
         emitMetadata="0"
         inputPosition="top"
-        theme="preferred_color_scheme"
+        theme={dark ? 'transparent_dark' : 'light'}
         lang="ko"
         loading="lazy"
       />

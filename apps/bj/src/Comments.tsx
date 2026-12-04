@@ -29,7 +29,8 @@ function Comments({ slug }: { slug: string }) {
         reactionsEnabled="1"
         emitMetadata="0"
         inputPosition="top"
-        theme="preferred_color_scheme"
+        // 블로그가 늘 어두운 화면이라, 배경이 투명한 어두운 테마로 고정한다.
+        theme="transparent_dark"
         lang="ko"
         loading="lazy"
       />
